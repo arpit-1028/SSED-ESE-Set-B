@@ -17,7 +17,7 @@ jobs:
       matrix:
         component: [frontend, backend]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Build, push and pull by digest
@@ -37,7 +37,7 @@ jobs:
             docker pull "$digest"
             docker image ls "$image" --digests
           } | tee "$COMPONENT.txt"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: registry-${{ matrix.component }}
           path: ${{ matrix.component }}.txt
