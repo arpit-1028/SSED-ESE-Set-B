@@ -43,7 +43,7 @@ ready grafana
   k get svc
   k get pvc
   k get configmap food-settings
-  k get secret mysql-credentials -o custom-columns=NAME:.metadata.name,TYPE:.type || k get secrets
+  k get secrets -o custom-columns=NAME:.metadata.name,TYPE:.type
 } | tee evidence/workloads.txt
 k get pvc mysql-data -o jsonpath='{.status.phase}' | grep -q Bound
 k get deployment backend -o json | python -c 'import json,sys; c=json.load(sys.stdin)["spec"]["template"]["spec"]["containers"][0]; print(json.dumps({k:c[k] for k in ["image","resources","readinessProbe","livenessProbe"]},indent=2))' > evidence/probes.json

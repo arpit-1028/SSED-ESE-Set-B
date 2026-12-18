@@ -108,6 +108,8 @@ def test_metrics():
     shot("datasource", 3200)
     rule_state()
     alert_shot("baseline")
+    page.goto(grafana + "/alerting/list")
+    shot("rules-baseline", 3000)
     threading.Thread(target=generate_load, daemon=True).start()
     seen = set()
     for _ in range(50):
@@ -118,6 +120,8 @@ def test_metrics():
             seen.add(state)
         if state == "firing":
             break
+    page.goto(grafana + "/alerting/list")
+    shot("rules-final", 3000)
     lines = get(api + "/actuator/prometheus").text.splitlines()
     data = [line for line in lines if line.startswith("http_server_requests_seconds_")]
     assert any("_bucket" in line for line in data)
@@ -133,6 +137,8 @@ def test_metrics():
             shot("query-" + str(i), 2300)
     page.goto(grafana + dash["meta"]["url"] + "?from=now-5m&to=now&kiosk")
     shot("dashboard", 5500)
+    page.goto(grafana + dash["meta"]["url"] + "?from=now-5m&to=now")
+    shot("dashboard-full", 4500)
     assert all(r["result"] and math.isfinite(float(r["result"][0]["value"][1])) for r in results)
     assert float(results[1]["result"][0]["value"][1]) > 1
     assert float(results[2]["result"][0]["value"][1]) > 0
